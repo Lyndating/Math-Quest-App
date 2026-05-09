@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Math Quest</title>
+    <title>Math Star Quest</title>
     <link rel="stylesheet" href="src/styles.css">
   </head>
   <body>
@@ -27,53 +27,59 @@
           </div>
         </div>
 
-        <div class="menu-grid">
-          <section class="panel setup-panel" aria-label="Quiz setup">
+        <div class="dashboard-grid">
+          <section class="panel quick-start-panel" aria-label="Quick start">
+            <p class="eyebrow">Start A Quest</p>
+            <h2 class="welcome-title">Welcome, Irene!</h2>
+            <p class="welcome-copy">Choose your mission time, then pick a quest tile below.</p>
+
+            <p class="field-label">Timed quiz options</p>
+            <div class="choice-row timed-row" id="durationChoices" role="group" aria-label="Choose quiz length">
+              <button class="pill-choice active option-20" type="button" data-duration="20">20 min <small>12 questions</small></button>
+              <button class="pill-choice option-25" type="button" data-duration="25">25 min <small>15 questions</small></button>
+              <button class="pill-choice option-30" type="button" data-duration="30">30 min <small>18 questions</small></button>
+            </div>
+
+            <div class="quick-actions">
+              <button id="highScoreButton" class="nav-action score-action" type="button">High Score Board</button>
+              <button id="trophyButton" class="nav-action trophy-action" type="button">Trophy Room</button>
+            </div>
+
+            <div id="trophyRoom" class="trophy-room" hidden>
+              <p id="emptyTrophies" class="empty-state">Complete three perfect timed quizzes in a row to unlock Irene's first trophy.</p>
+              <div id="trophyList" class="trophy-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel setup-panel quest-detail-panel" aria-label="Quiz setup">
             <h2>Start A Quest</h2>
 
             <label class="field-label" for="playerName">Student name</label>
-            <input id="playerName" class="text-input" type="text" maxlength="18" placeholder="e.g. Ava">
+            <input id="playerName" class="text-input" type="text" maxlength="18" value="Irene" placeholder="e.g. Ava">
 
-            <p class="field-label">Quiz length</p>
-            <div class="choice-row" id="durationChoices" role="group" aria-label="Choose quiz length">
-              <button class="pill-choice active" type="button" data-duration="20">20 min</button>
-              <button class="pill-choice" type="button" data-duration="25">25 min</button>
-              <button class="pill-choice" type="button" data-duration="30">30 min</button>
-            </div>
-
-            <p class="field-label">Practice pack</p>
-            <div class="pack-grid" id="packChoices" role="group" aria-label="Choose practice pack">
-              <button class="pack-card active" type="button" data-pack="mixed">
-                <span class="mini-badge">Mix</span>
-                <strong>Rainbow Mix</strong>
-                <small>Fractions, decimals, geometry and word problems</small>
-              </button>
-              <button class="pack-card" type="button" data-pack="number">
-                <span class="mini-badge">Num</span>
-                <strong>Number Power</strong>
-                <small>Operations, multiples, factors and place value</small>
-              </button>
-              <button class="pack-card" type="button" data-pack="space">
-                <span class="mini-badge">Geo</span>
-                <strong>Shape Lab</strong>
-                <small>Area, angles, measurement and coordinates</small>
-              </button>
-            </div>
+            <p class="field-label">Choose a catalogue or topic</p>
+            <div class="quest-grid" id="questChoices" role="group" aria-label="Choose catalogue or topic"></div>
 
             <button id="startButton" class="primary-action" type="button">
               Start Quest
             </button>
           </section>
+      </section>
 
-          <section class="panel score-panel" aria-labelledby="scoreTitle">
-            <div class="panel-heading">
-              <h2 id="scoreTitle">Star Board</h2>
-              <button id="clearScoresButton" class="text-button" type="button">Clear</button>
+      <section id="scoreView" class="view" aria-labelledby="scorePageTitle">
+        <article class="panel score-page-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">High scores</p>
+              <h2 id="scorePageTitle">Star Board</h2>
             </div>
-            <ol id="highScoreList" class="score-list"></ol>
-            <p id="emptyScores" class="empty-state">No scores yet. Your first quest will light this up.</p>
-          </section>
-        </div>
+            <button id="scoreHomeButton" class="secondary-action compact-action" type="button">Home Page</button>
+          </div>
+          <ol id="highScoreList" class="score-list score-page-list"></ol>
+          <p id="emptyScores" class="empty-state">No scores yet. Your first quest will light this up.</p>
+          <button id="clearScoresButton" class="text-button clear-score-button" type="button">Clear Scores</button>
+        </article>
       </section>
 
       <section id="quizView" class="view quiz-view" aria-labelledby="quizTitle">
@@ -105,33 +111,38 @@
         </article>
       </section>
 
-      <section id="resultsView" class="view" aria-labelledby="resultsTitle">
+      <section id="resultsView" class="view result-overlay" aria-labelledby="resultsTitle">
         <article class="results-panel">
           <div id="resultsBadge" class="results-badge" aria-hidden="true"></div>
           <p class="eyebrow">Quest complete</p>
-          <h2 id="resultsTitle">Great work!</h2>
+          <h2 id="resultsTitle">Great Work! Irene</h2>
           <p id="resultsSummary" class="lead"></p>
 
           <div class="stat-grid">
             <div class="stat-card">
               <span id="finalScore">0</span>
-              <small>Score</small>
+              <small>Stars earned</small>
             </div>
             <div class="stat-card">
-              <span id="finalAccuracy">0%</span>
-              <small>Accuracy</small>
+              <span id="finalTimeSpent">0:00</span>
+              <small>Time spent</small>
             </div>
             <div class="stat-card">
-              <span id="finalTime">0:00</span>
-              <small>Time left</small>
+              <span id="finalTopic">Rainbow Mix</span>
+              <small>Topic</small>
             </div>
+          </div>
+
+          <div id="trophyAlert" class="trophy-alert" hidden>
+            <strong>Trophy Unlocked!</strong>
+            <span>Three perfect timed quizzes in a row. Irene earned the Triple Star Trophy.</span>
           </div>
 
           <div id="badgeShelf" class="badge-shelf"></div>
 
           <div class="results-actions">
-            <button id="playAgainButton" class="primary-action" type="button">Play Again</button>
-            <button id="menuButton" class="secondary-action" type="button">Main Menu</button>
+            <button id="resultScoreButton" class="primary-action" type="button">High Score Board</button>
+            <button id="menuButton" class="secondary-action" type="button">Home Page</button>
           </div>
         </article>
       </section>

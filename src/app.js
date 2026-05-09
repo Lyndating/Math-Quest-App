@@ -7,12 +7,19 @@
 (function () {
   "use strict";
 
-  var TOTAL_QUESTIONS = 12;
+  var QUESTION_COUNTS = {
+    20: 12,
+    25: 15,
+    30: 18
+  };
   var SCORE_KEY = "math-star-quest-high-scores-v1";
+  var TROPHY_KEY = "math-star-quest-trophies-v1";
+  var PERFECT_STREAK_KEY = "math-star-quest-perfect-streak-v1";
 
   var state = {
     selectedDuration: 20,
     selectedPack: "mixed",
+    startedAt: null,
     questions: [],
     questionIndex: 0,
     score: 0,
@@ -28,23 +35,32 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     cacheElements();
+    renderQuestChoices();
     bindEvents();
     renderHighScores();
+    renderTrophyRoom();
     updateDurationButtons();
-    updatePackButtons();
+    updateQuestButtons();
   });
 
   function cacheElements() {
     els.menuView = document.getElementById("menuView");
     els.quizView = document.getElementById("quizView");
     els.resultsView = document.getElementById("resultsView");
+    els.scoreView = document.getElementById("scoreView");
     els.playerName = document.getElementById("playerName");
     els.durationChoices = document.getElementById("durationChoices");
-    els.packChoices = document.getElementById("packChoices");
+    els.questChoices = document.getElementById("questChoices");
     els.startButton = document.getElementById("startButton");
+    els.highScoreButton = document.getElementById("highScoreButton");
+    els.trophyButton = document.getElementById("trophyButton");
+    els.trophyRoom = document.getElementById("trophyRoom");
+    els.trophyList = document.getElementById("trophyList");
+    els.emptyTrophies = document.getElementById("emptyTrophies");
     els.clearScoresButton = document.getElementById("clearScoresButton");
     els.highScoreList = document.getElementById("highScoreList");
     els.emptyScores = document.getElementById("emptyScores");
+    els.scoreHomeButton = document.getElementById("scoreHomeButton");
     els.exitQuizButton = document.getElementById("exitQuizButton");
     els.timerText = document.getElementById("timerText");
     els.currentScore = document.getElementById("currentScore");
@@ -59,10 +75,11 @@
     els.resultsSummary = document.getElementById("resultsSummary");
     els.resultsBadge = document.getElementById("resultsBadge");
     els.finalScore = document.getElementById("finalScore");
-    els.finalAccuracy = document.getElementById("finalAccuracy");
-    els.finalTime = document.getElementById("finalTime");
+    els.finalTimeSpent = document.getElementById("finalTimeSpent");
+    els.finalTopic = document.getElementById("finalTopic");
+    els.trophyAlert = document.getElementById("trophyAlert");
     els.badgeShelf = document.getElementById("badgeShelf");
-    els.playAgainButton = document.getElementById("playAgainButton");
+    els.resultScoreButton = document.getElementById("resultScoreButton");
     els.menuButton = document.getElementById("menuButton");
   }
 
@@ -74,18 +91,21 @@
       updateDurationButtons();
     });
 
-    els.packChoices.addEventListener("click", function (event) {
+    els.questChoices.addEventListener("click", function (event) {
       var button = event.target.closest("[data-pack]");
       if (!button) return;
       state.selectedPack = button.dataset.pack;
-      updatePackButtons();
+      updateQuestButtons();
     });
 
     els.startButton.addEventListener("click", startQuiz);
+    els.highScoreButton.addEventListener("click", showHighScoreBoard);
+    els.trophyButton.addEventListener("click", toggleTrophyRoom);
     els.clearScoresButton.addEventListener("click", clearHighScores);
+    els.scoreHomeButton.addEventListener("click", returnToMenu);
     els.exitQuizButton.addEventListener("click", returnToMenu);
     els.nextButton.addEventListener("click", goToNextQuestion);
-    els.playAgainButton.addEventListener("click", startQuiz);
+    els.resultScoreButton.addEventListener("click", showHighScoreBoard);
     els.menuButton.addEventListener("click", returnToMenu);
   }
 
@@ -94,7 +114,7 @@
       return question.packs.indexOf(state.selectedPack) >= 0;
     });
 
-    state.questions = shuffle(availableQuestions).slice(0, TOTAL_QUESTIONS);
+    state.questions = shuffle(availableQuestions).slice(0, getQuestionCount());
     state.questionIndex = 0;
     state.score = 0;
     state.correctCount = 0;
@@ -102,10 +122,27 @@
     state.bestStreak = 0;
     state.chosenAnswer = null;
     state.secondsRemaining = state.selectedDuration * 60;
+    state.startedAt = Date.now();
 
     showView("quiz");
     renderQuestion();
     startTimer();
+  }
+
+  function renderQuestChoices() {
+    els.questChoices.innerHTML = "";
+
+    window.MATH_QUESTS.forEach(function (quest) {
+      var button = document.createElement("button");
+      button.className = "quest-card " + (quest.kind === "catalogue" ? "catalogue-card" : "topic-card");
+      button.type = "button";
+      button.dataset.pack = quest.id;
+      button.innerHTML =
+        '<span class="mini-badge">' + escapeHtml(quest.badge) + "</span>" +
+        "<strong>" + escapeHtml(quest.label) + "</strong>" +
+        "<small>" + escapeHtml(quest.summary) + "</small>";
+      els.questChoices.appendChild(button);
+    });
   }
 
   function renderQuestion() {
@@ -210,27 +247,33 @@
     var accuracy = Math.round((state.correctCount / state.questions.length) * 100);
     var name = sanitiseName(els.playerName.value);
     var badges = buildBadges(accuracy, state.bestStreak, reason);
+    var topicLabel = getPackLabel(state.selectedPack);
+    var elapsedSeconds = getElapsedSeconds(reason);
+    var trophyUnlocked = updatePerfectQuizTrophy(reason, accuracy);
 
     saveHighScore({
       name: name,
       score: state.score,
       accuracy: accuracy,
       duration: state.selectedDuration,
-      pack: getPackLabel(state.selectedPack),
+      pack: topicLabel,
+      timeSpent: elapsedSeconds,
       date: new Date().toISOString()
     });
 
-    els.resultsTitle.textContent = getResultTitle(accuracy);
-    els.resultsSummary.textContent = name + " scored " + state.score + " stars with " + state.correctCount + " correct answers out of " + state.questions.length + ".";
+    els.resultsTitle.textContent = "Great Work! " + name;
+    els.resultsSummary.textContent = getResultTitle(accuracy) + " You completed " + topicLabel + " with " + state.correctCount + " correct answers out of " + state.questions.length + ".";
     els.finalScore.textContent = state.score;
-    els.finalAccuracy.textContent = accuracy + "%";
-    els.finalTime.textContent = reason === "time" ? "0:00" : formatTime(state.secondsRemaining);
+    els.finalTimeSpent.textContent = formatTime(elapsedSeconds);
+    els.finalTopic.textContent = topicLabel;
     els.resultsBadge.textContent = accuracy >= 80 ? "A+" : accuracy >= 60 ? "B" : "C";
+    els.trophyAlert.hidden = !trophyUnlocked;
     els.badgeShelf.innerHTML = badges.map(function (badge) {
       return '<span class="earned-badge">' + escapeHtml(badge) + "</span>";
     }).join("");
 
     renderHighScores();
+    renderTrophyRoom();
     showView("results");
     createCelebration();
   }
@@ -254,14 +297,28 @@
 
   function returnToMenu() {
     stopTimer();
+    els.trophyAlert.hidden = true;
     showView("menu");
     renderHighScores();
+    renderTrophyRoom();
   }
 
   function showView(name) {
     els.menuView.classList.toggle("view-active", name === "menu");
     els.quizView.classList.toggle("view-active", name === "quiz");
     els.resultsView.classList.toggle("view-active", name === "results");
+    els.scoreView.classList.toggle("view-active", name === "scores");
+  }
+
+  function showHighScoreBoard() {
+    renderHighScores();
+    showView("scores");
+  }
+
+  function toggleTrophyRoom() {
+    els.trophyRoom.hidden = !els.trophyRoom.hidden;
+    els.trophyButton.classList.toggle("active", !els.trophyRoom.hidden);
+    renderTrophyRoom();
   }
 
   function renderHighScores() {
@@ -307,16 +364,70 @@
     });
   }
 
-  function updatePackButtons() {
-    Array.prototype.forEach.call(els.packChoices.children, function (button) {
+  function updateQuestButtons() {
+    var buttons = Array.prototype.slice.call(els.questChoices.children);
+    buttons.forEach(function (button) {
       button.classList.toggle("active", button.dataset.pack === state.selectedPack);
     });
   }
 
+  function renderTrophyRoom() {
+    var trophies = getTrophies();
+    els.emptyTrophies.hidden = trophies.length > 0;
+    els.trophyList.innerHTML = trophies.map(function (trophy) {
+      return '<span class="trophy-chip">' + escapeHtml(trophy.label) + "</span>";
+    }).join("");
+  }
+
+  function updatePerfectQuizTrophy(reason, accuracy) {
+    var streak = Number(localStorage.getItem(PERFECT_STREAK_KEY) || "0");
+    var isPerfectTimedQuiz = reason === "completed" && accuracy === 100;
+    streak = isPerfectTimedQuiz ? streak + 1 : 0;
+    localStorage.setItem(PERFECT_STREAK_KEY, String(streak));
+
+    if (streak < 3) return false;
+
+    localStorage.setItem(PERFECT_STREAK_KEY, "0");
+    return addTrophy({
+      id: "triple-star",
+      label: "Triple Star Trophy",
+      date: new Date().toISOString()
+    });
+  }
+
+  function addTrophy(trophy) {
+    var trophies = getTrophies();
+    var alreadyEarned = trophies.some(function (item) {
+      return item.id === trophy.id;
+    });
+    if (alreadyEarned) return false;
+    trophies.push(trophy);
+    localStorage.setItem(TROPHY_KEY, JSON.stringify(trophies));
+    return true;
+  }
+
+  function getTrophies() {
+    try {
+      return JSON.parse(localStorage.getItem(TROPHY_KEY)) || [];
+    } catch (error) {
+      return [];
+    }
+  }
+
   function getPackLabel(pack) {
-    if (pack === "number") return "Number Power";
-    if (pack === "space") return "Shape Lab";
-    return "Rainbow Mix";
+    var quest = window.MATH_QUESTS.find(function (item) {
+      return item.id === pack;
+    });
+    return quest ? quest.label : "Rainbow Mix";
+  }
+
+  function getQuestionCount() {
+    return QUESTION_COUNTS[state.selectedDuration] || QUESTION_COUNTS[20];
+  }
+
+  function getElapsedSeconds(reason) {
+    if (reason === "time") return state.selectedDuration * 60;
+    return Math.max(0, state.selectedDuration * 60 - state.secondsRemaining);
   }
 
   function sanitiseName(name) {
