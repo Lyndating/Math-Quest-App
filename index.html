@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Math Quest</title>
+    <link rel="stylesheet" href="src/styles.css">
+  </head>
+  <body>
+    <div class="sparkle-field" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <main class="app-shell">
+      <section id="menuView" class="view view-active" aria-labelledby="menuTitle">
+        <div class="hero-panel">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-star"></span>
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow">Year 5-6 practice</p>
+            <h1 id="menuTitle">Math Star Quest</h1>
+            <p class="lead">
+              Pick a quest, answer bright multiple-choice challenges, and climb the star board.
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-grid">
+          <section class="panel setup-panel" aria-label="Quiz setup">
+            <h2>Start A Quest</h2>
+
+            <label class="field-label" for="playerName">Student name</label>
+            <input id="playerName" class="text-input" type="text" maxlength="18" placeholder="e.g. Ava">
+
+            <p class="field-label">Quiz length</p>
+            <div class="choice-row" id="durationChoices" role="group" aria-label="Choose quiz length">
+              <button class="pill-choice active" type="button" data-duration="20">20 min</button>
+              <button class="pill-choice" type="button" data-duration="25">25 min</button>
+              <button class="pill-choice" type="button" data-duration="30">30 min</button>
+            </div>
+
+            <p class="field-label">Practice pack</p>
+            <div class="pack-grid" id="packChoices" role="group" aria-label="Choose practice pack">
+              <button class="pack-card active" type="button" data-pack="mixed">
+                <span class="mini-badge">Mix</span>
+                <strong>Rainbow Mix</strong>
+                <small>Fractions, decimals, geometry and word problems</small>
+              </button>
+              <button class="pack-card" type="button" data-pack="number">
+                <span class="mini-badge">Num</span>
+                <strong>Number Power</strong>
+                <small>Operations, multiples, factors and place value</small>
+              </button>
+              <button class="pack-card" type="button" data-pack="space">
+                <span class="mini-badge">Geo</span>
+                <strong>Shape Lab</strong>
+                <small>Area, angles, measurement and coordinates</small>
+              </button>
+            </div>
+
+            <button id="startButton" class="primary-action" type="button">
+              Start Quest
+            </button>
+          </section>
+
+          <section class="panel score-panel" aria-labelledby="scoreTitle">
+            <div class="panel-heading">
+              <h2 id="scoreTitle">Star Board</h2>
+              <button id="clearScoresButton" class="text-button" type="button">Clear</button>
+            </div>
+            <ol id="highScoreList" class="score-list"></ol>
+            <p id="emptyScores" class="empty-state">No scores yet. Your first quest will light this up.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="quizView" class="view quiz-view" aria-labelledby="quizTitle">
+        <div class="quiz-topbar">
+          <button id="exitQuizButton" class="icon-button" type="button" aria-label="Return to menu">x</button>
+          <div class="timer-card" aria-live="polite">
+            <span class="timer-label">Time</span>
+            <strong id="timerText">20:00</strong>
+          </div>
+          <div class="score-chip">
+            <span id="currentScore">0</span>
+            <small>stars</small>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <article class="question-panel">
+          <div class="question-meta">
+            <span id="questionCounter" class="round-badge">1 / 12</span>
+            <span id="topicBadge" class="topic-badge">Fractions</span>
+          </div>
+          <h2 id="quizTitle">Question text</h2>
+          <div id="answerGrid" class="answer-grid"></div>
+          <div id="feedbackBox" class="feedback-box" aria-live="polite"></div>
+          <button id="nextButton" class="primary-action next-action" type="button" disabled>Next</button>
+        </article>
+      </section>
+
+      <section id="resultsView" class="view" aria-labelledby="resultsTitle">
+        <article class="results-panel">
+          <div id="resultsBadge" class="results-badge" aria-hidden="true"></div>
+          <p class="eyebrow">Quest complete</p>
+          <h2 id="resultsTitle">Great work!</h2>
+          <p id="resultsSummary" class="lead"></p>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span id="finalScore">0</span>
+              <small>Score</small>
+            </div>
+            <div class="stat-card">
+              <span id="finalAccuracy">0%</span>
+              <small>Accuracy</small>
+            </div>
+            <div class="stat-card">
+              <span id="finalTime">0:00</span>
+              <small>Time left</small>
+            </div>
+          </div>
+
+          <div id="badgeShelf" class="badge-shelf"></div>
+
+          <div class="results-actions">
+            <button id="playAgainButton" class="primary-action" type="button">Play Again</button>
+            <button id="menuButton" class="secondary-action" type="button">Main Menu</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="src/questions.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
