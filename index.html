@@ -14,31 +14,27 @@
 
     <main class="app-shell">
       <section id="menuView" class="view view-active" aria-labelledby="menuTitle">
-        <div class="hero-panel">
+        <div class="hero-panel compact-hero">
           <div class="brand-mark" aria-hidden="true">
             <span class="brand-star"></span>
           </div>
           <div class="hero-copy">
             <p class="eyebrow">Year 5-6 practice</p>
             <h1 id="menuTitle">Math Star Quest</h1>
-            <p class="lead">
-              Pick a quest, answer bright multiple-choice challenges, and climb the star board.
-            </p>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <section class="panel quick-start-panel" aria-label="Quick start">
-            <p class="eyebrow">Start A Quest</p>
             <h2 class="welcome-title">Welcome, Irene!</h2>
-            <p class="welcome-copy">Choose your mission time, then pick a quest tile below.</p>
+            <p class="lead">Choose a mission time, pick a quest tile, and climb the star board.</p>
+          </div>
 
+          <section class="hero-controls" aria-label="Quick start">
             <p class="field-label">Timed quiz options</p>
             <div class="choice-row timed-row" id="durationChoices" role="group" aria-label="Choose quiz length">
               <button class="pill-choice active option-20" type="button" data-duration="20">20 min <small>12 questions</small></button>
               <button class="pill-choice option-25" type="button" data-duration="25">25 min <small>15 questions</small></button>
               <button class="pill-choice option-30" type="button" data-duration="30">30 min <small>18 questions</small></button>
             </div>
+
+            <label class="field-label compact-label" for="playerName">Student name</label>
+            <input id="playerName" class="text-input" type="text" maxlength="18" value="Irene" placeholder="e.g. Ava">
 
             <div class="quick-actions">
               <button id="highScoreButton" class="nav-action score-action" type="button">High Score Board</button>
@@ -53,11 +49,7 @@
         </div>
 
         <section class="panel setup-panel quest-detail-panel" aria-label="Quiz setup">
-            <h2>Start A Quest</h2>
-
-            <label class="field-label" for="playerName">Student name</label>
-            <input id="playerName" class="text-input" type="text" maxlength="18" value="Irene" placeholder="e.g. Ava">
-
+            <h2>Choose A Quest</h2>
             <p class="field-label">Choose a catalogue or topic</p>
             <div class="quest-grid" id="questChoices" role="group" aria-label="Choose catalogue or topic"></div>
 

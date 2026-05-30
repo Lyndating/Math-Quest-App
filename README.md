@@ -12,6 +12,11 @@ A polished static Version 1 math practice website for Year 5-6 students. It has 
     |-- app.js          # Quiz flow, timer, scoring, localStorage
     |-- questions.js    # Maintainable Year 5-6 question bank
     `-- styles.css      # Kid-friendly retro visual design
+`-- windows
+    |-- Launch Math Star Quest.bat
+    |-- Create Desktop Shortcut.bat
+    |-- Create Desktop Shortcut.ps1
+    `-- README-Windows.txt
 ```
 
 ## Run It
@@ -26,9 +31,20 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`.
 
+## Windows Desktop Shortcut
+
+On the Windows machine:
+
+1. Copy this whole project folder to the computer.
+2. Open the `windows` folder.
+3. Double-click `Create Desktop Shortcut.bat`.
+4. Use the new `Math Star Quest` desktop shortcut to open the app.
+
+The shortcut opens `index.html` in the default browser. No install step or internet connection is required.
+
 ## Version 1 Features
 
-- Main menu with Irene welcome panel, student name, quiz length, and compact square quest tiles.
+- Compact main page with the title, Irene welcome, timed quiz buttons, and student name in one top panel.
 - Integrated catalogue/topic chooser with Rainbow Mix, Number Power, Shape Lab, and focused topics.
 - 20 minute quizzes use 12 questions, 25 minute quizzes use 15 questions, and 30 minute quizzes use 18 questions.
 - 306 multiple-choice Year 5-6 maths questions.
