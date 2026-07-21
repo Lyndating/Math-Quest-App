@@ -15,6 +15,9 @@
   var SCORE_KEY = "math-star-quest-high-scores-v1";
   var TROPHY_KEY = "math-star-quest-trophies-v1";
   var PERFECT_STREAK_KEY = "math-star-quest-perfect-streak-v1";
+  var SHELF_CELEBRATION_KEY = "math-star-quest-shelf-celebration-v1";
+  var TROPHIES_PER_SHELF = 6;
+  var SHELF_COUNT = 4;
 
   var state = {
     selectedDuration: 20,
@@ -38,7 +41,7 @@
     renderQuestChoices();
     bindEvents();
     renderHighScores();
-    renderTrophyRoom();
+    renderTrophyRoom(false);
     updateDurationButtons();
     updateQuestButtons();
   });
@@ -55,8 +58,9 @@
     els.startButton = document.getElementById("startButton");
     els.highScoreButton = document.getElementById("highScoreButton");
     els.trophyButton = document.getElementById("trophyButton");
-    els.trophyList = document.getElementById("trophyList");
+    els.trophyShelf = document.getElementById("trophyShelf");
     els.emptyTrophies = document.getElementById("emptyTrophies");
+    els.shelfFireworks = document.getElementById("shelfFireworks");
     els.trophyHomeButton = document.getElementById("trophyHomeButton");
     els.clearScoresButton = document.getElementById("clearScoresButton");
     els.highScoreList = document.getElementById("highScoreList");
@@ -79,6 +83,7 @@
     els.finalTimeSpent = document.getElementById("finalTimeSpent");
     els.finalTopic = document.getElementById("finalTopic");
     els.trophyAlert = document.getElementById("trophyAlert");
+    els.trophyAlertMessage = document.getElementById("trophyAlertMessage");
     els.badgeShelf = document.getElementById("badgeShelf");
     els.resultScoreButton = document.getElementById("resultScoreButton");
     els.menuButton = document.getElementById("menuButton");
@@ -251,7 +256,7 @@
     var badges = buildBadges(accuracy, state.bestStreak, reason);
     var topicLabel = getPackLabel(state.selectedPack);
     var elapsedSeconds = getElapsedSeconds(reason);
-    var trophyUnlocked = updatePerfectQuizTrophy(reason, accuracy);
+    var trophyUnlock = updatePerfectQuizTrophy(reason, accuracy);
 
     saveHighScore({
       name: name,
@@ -269,13 +274,18 @@
     els.finalTimeSpent.textContent = formatTime(elapsedSeconds);
     els.finalTopic.textContent = topicLabel;
     els.resultsBadge.textContent = accuracy >= 80 ? "A+" : accuracy >= 60 ? "B" : "C";
-    els.trophyAlert.hidden = !trophyUnlocked;
+    els.trophyAlert.hidden = !trophyUnlock.unlocked;
+    if (trophyUnlock.unlocked) {
+      els.trophyAlertMessage.textContent = trophyUnlock.shelfCompleted
+        ? "A bookshelf level is full. Irene earned fireworks in the Trophy Room."
+        : "Three perfect timed quizzes in a row. Irene earned a new cartoon trophy.";
+    }
     els.badgeShelf.innerHTML = badges.map(function (badge) {
       return '<span class="earned-badge">' + escapeHtml(badge) + "</span>";
     }).join("");
 
     renderHighScores();
-    renderTrophyRoom();
+    renderTrophyRoom(false);
     showView("results");
     createCelebration();
   }
@@ -302,7 +312,7 @@
     els.trophyAlert.hidden = true;
     showView("menu");
     renderHighScores();
-    renderTrophyRoom();
+    renderTrophyRoom(false);
   }
 
   function showView(name) {
@@ -319,8 +329,9 @@
   }
 
   function showTrophyRoom() {
-    renderTrophyRoom();
+    renderTrophyRoom(true);
     showView("trophies");
+    if (!els.shelfFireworks.hidden) createCelebration();
   }
 
   function renderHighScores() {
@@ -373,20 +384,13 @@
     });
   }
 
-  function renderTrophyRoom() {
+  function renderTrophyRoom(consumeCelebration) {
     var trophies = getTrophies();
+    var showShelfCelebration = localStorage.getItem(SHELF_CELEBRATION_KEY) === "true";
     els.emptyTrophies.hidden = trophies.length > 0;
-    els.trophyList.innerHTML = trophies.map(function (trophy) {
-      return (
-        '<article class="trophy-record">' +
-        '<span class="trophy-record-icon" aria-hidden="true">' +
-        '<span class="mini-confetti"></span><span class="mini-trophy-cup"></span>' +
-        "</span>" +
-        "<div><strong>" + escapeHtml(trophy.label) + "</strong>" +
-        "<small>Unlocked for three perfect timed quizzes in a row.</small></div>" +
-        "</article>"
-      );
-    }).join("");
+    els.shelfFireworks.hidden = !showShelfCelebration;
+    els.trophyShelf.innerHTML = buildTrophyShelf(trophies);
+    if (consumeCelebration && showShelfCelebration) localStorage.removeItem(SHELF_CELEBRATION_KEY);
   }
 
   function updatePerfectQuizTrophy(reason, accuracy) {
@@ -395,14 +399,19 @@
     streak = isPerfectTimedQuiz ? streak + 1 : 0;
     localStorage.setItem(PERFECT_STREAK_KEY, String(streak));
 
-    if (streak < 3) return false;
+    if (streak < 3) return { unlocked: false, shelfCompleted: false };
 
     localStorage.setItem(PERFECT_STREAK_KEY, "0");
-    return addTrophy({
-      id: "triple-star",
-      label: "Triple Star Trophy",
+    var trophyNumber = getTrophies().length + 1;
+    var shelfCompleted = trophyNumber % TROPHIES_PER_SHELF === 0;
+    var added = addTrophy({
+      id: "triple-star-" + trophyNumber + "-" + Date.now(),
+      label: "Triple Star Trophy " + trophyNumber,
+      variant: ((trophyNumber - 1) % 8) + 1,
       date: new Date().toISOString()
     });
+    if (shelfCompleted) localStorage.setItem(SHELF_CELEBRATION_KEY, "true");
+    return { unlocked: added, shelfCompleted: shelfCompleted };
   }
 
   function addTrophy(trophy) {
@@ -422,6 +431,35 @@
     } catch (error) {
       return [];
     }
+  }
+
+  function buildTrophyShelf(trophies) {
+    var totalSlots = TROPHIES_PER_SHELF * SHELF_COUNT;
+    var html = "";
+    for (var shelfIndex = 0; shelfIndex < SHELF_COUNT; shelfIndex += 1) {
+      html += '<div class="shelf-level">';
+      for (var slotIndex = 0; slotIndex < TROPHIES_PER_SHELF; slotIndex += 1) {
+        var trophy = trophies[shelfIndex * TROPHIES_PER_SHELF + slotIndex];
+        html += trophy ? buildShelfTrophy(trophy) : '<span class="shelf-slot empty-slot"></span>';
+      }
+      html += "</div>";
+    }
+    if (trophies.length > totalSlots) {
+      html += '<p class="empty-state">Amazing! Irene has more trophies than this bookshelf can show.</p>';
+    }
+    return html;
+  }
+
+  function buildShelfTrophy(trophy) {
+    var variant = trophy.variant || 1;
+    return (
+      '<article class="shelf-slot earned-slot" title="' + escapeHtml(trophy.label) + '">' +
+      '<span class="bookshelf-trophy trophy-variant-' + variant + '" aria-hidden="true">' +
+      '<span class="trophy-sparkle"></span><span class="shelf-cup"></span>' +
+      "</span>" +
+      '<span class="shelf-label">' + escapeHtml(trophy.label.replace("Triple Star ", "")) + "</span>" +
+      "</article>"
+    );
   }
 
   function getPackLabel(pack) {

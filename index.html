@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Math Star Quest</title>
-    <link rel="stylesheet" href="src/styles.css?v=5">
+    <link rel="stylesheet" href="src/styles.css?v=6">
   </head>
   <body>
     <div class="sparkle-field" aria-hidden="true">
@@ -71,27 +71,16 @@
 
       <section id="trophyView" class="view trophy-overlay" aria-labelledby="trophyTitle">
         <article class="trophy-popup">
-          <div class="trophy-stage" aria-hidden="true">
-            <span class="trophy-icon trophy-one">
-              <span class="confetti-burst"></span>
-              <span class="trophy-cup"></span>
-              <span class="confetti-cannon"></span>
-            </span>
-            <span class="trophy-icon trophy-two">
-              <span class="confetti-burst"></span>
-              <span class="trophy-cup"></span>
-              <span class="confetti-cannon"></span>
-            </span>
-            <span class="trophy-icon trophy-three">
-              <span class="confetti-burst"></span>
-              <span class="trophy-cup"></span>
-              <span class="confetti-cannon"></span>
-            </span>
-          </div>
           <p class="eyebrow">Trophy Room</p>
           <h2 id="trophyTitle">Irene's Records</h2>
+          <div id="shelfFireworks" class="shelf-fireworks" hidden aria-live="polite">
+            <span class="firework f-one"></span>
+            <span class="firework f-two"></span>
+            <span class="firework f-three"></span>
+            <strong>Shelf complete!</strong>
+          </div>
           <p id="emptyTrophies" class="empty-state">Complete three perfect timed quizzes in a row to unlock Irene's first trophy.</p>
-          <div id="trophyList" class="trophy-list"></div>
+          <div id="trophyShelf" class="princess-bookshelf" aria-label="Trophy bookshelf"></div>
           <button id="trophyHomeButton" class="secondary-action trophy-home-action" type="button">Home</button>
         </article>
       </section>
@@ -149,7 +138,7 @@
 
           <div id="trophyAlert" class="trophy-alert" hidden>
             <strong>Trophy Unlocked!</strong>
-            <span>Three perfect timed quizzes in a row. Irene earned the Triple Star Trophy.</span>
+            <span id="trophyAlertMessage">Three perfect timed quizzes in a row. Irene earned the Triple Star Trophy.</span>
           </div>
 
           <div id="badgeShelf" class="badge-shelf"></div>
@@ -162,7 +151,7 @@
       </section>
     </main>
 
-    <script src="src/questions.js?v=5"></script>
-    <script src="src/app.js?v=5"></script>
+    <script src="src/questions.js?v=6"></script>
+    <script src="src/app.js?v=6"></script>
   </body>
 </html>
