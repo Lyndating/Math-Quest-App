@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Math Star Quest</title>
-    <link rel="stylesheet" href="src/styles.css">
+    <link rel="stylesheet" href="src/styles.css?v=5">
   </head>
   <body>
     <div class="sparkle-field" aria-hidden="true">
@@ -40,11 +40,6 @@
               <button id="highScoreButton" class="nav-action score-action" type="button">High Score Board</button>
               <button id="trophyButton" class="nav-action trophy-action" type="button">Trophy Room</button>
             </div>
-
-            <div id="trophyRoom" class="trophy-room" hidden>
-              <p id="emptyTrophies" class="empty-state">Complete three perfect timed quizzes in a row to unlock Irene's first trophy.</p>
-              <div id="trophyList" class="trophy-list"></div>
-            </div>
           </section>
         </div>
 
@@ -71,6 +66,33 @@
           <ol id="highScoreList" class="score-list score-page-list"></ol>
           <p id="emptyScores" class="empty-state">No scores yet. Your first quest will light this up.</p>
           <button id="clearScoresButton" class="text-button clear-score-button" type="button">Clear Scores</button>
+        </article>
+      </section>
+
+      <section id="trophyView" class="view trophy-overlay" aria-labelledby="trophyTitle">
+        <article class="trophy-popup">
+          <div class="trophy-stage" aria-hidden="true">
+            <span class="trophy-icon trophy-one">
+              <span class="confetti-burst"></span>
+              <span class="trophy-cup"></span>
+              <span class="confetti-cannon"></span>
+            </span>
+            <span class="trophy-icon trophy-two">
+              <span class="confetti-burst"></span>
+              <span class="trophy-cup"></span>
+              <span class="confetti-cannon"></span>
+            </span>
+            <span class="trophy-icon trophy-three">
+              <span class="confetti-burst"></span>
+              <span class="trophy-cup"></span>
+              <span class="confetti-cannon"></span>
+            </span>
+          </div>
+          <p class="eyebrow">Trophy Room</p>
+          <h2 id="trophyTitle">Irene's Records</h2>
+          <p id="emptyTrophies" class="empty-state">Complete three perfect timed quizzes in a row to unlock Irene's first trophy.</p>
+          <div id="trophyList" class="trophy-list"></div>
+          <button id="trophyHomeButton" class="secondary-action trophy-home-action" type="button">Home</button>
         </article>
       </section>
 
@@ -140,7 +162,7 @@
       </section>
     </main>
 
-    <script src="src/questions.js"></script>
-    <script src="src/app.js"></script>
+    <script src="src/questions.js?v=5"></script>
+    <script src="src/app.js?v=5"></script>
   </body>
 </html>

@@ -48,15 +48,16 @@
     els.quizView = document.getElementById("quizView");
     els.resultsView = document.getElementById("resultsView");
     els.scoreView = document.getElementById("scoreView");
+    els.trophyView = document.getElementById("trophyView");
     els.playerName = document.getElementById("playerName");
     els.durationChoices = document.getElementById("durationChoices");
     els.questChoices = document.getElementById("questChoices");
     els.startButton = document.getElementById("startButton");
     els.highScoreButton = document.getElementById("highScoreButton");
     els.trophyButton = document.getElementById("trophyButton");
-    els.trophyRoom = document.getElementById("trophyRoom");
     els.trophyList = document.getElementById("trophyList");
     els.emptyTrophies = document.getElementById("emptyTrophies");
+    els.trophyHomeButton = document.getElementById("trophyHomeButton");
     els.clearScoresButton = document.getElementById("clearScoresButton");
     els.highScoreList = document.getElementById("highScoreList");
     els.emptyScores = document.getElementById("emptyScores");
@@ -100,9 +101,10 @@
 
     els.startButton.addEventListener("click", startQuiz);
     els.highScoreButton.addEventListener("click", showHighScoreBoard);
-    els.trophyButton.addEventListener("click", toggleTrophyRoom);
+    els.trophyButton.addEventListener("click", showTrophyRoom);
     els.clearScoresButton.addEventListener("click", clearHighScores);
     els.scoreHomeButton.addEventListener("click", returnToMenu);
+    els.trophyHomeButton.addEventListener("click", returnToMenu);
     els.exitQuizButton.addEventListener("click", returnToMenu);
     els.nextButton.addEventListener("click", goToNextQuestion);
     els.resultScoreButton.addEventListener("click", showHighScoreBoard);
@@ -308,6 +310,7 @@
     els.quizView.classList.toggle("view-active", name === "quiz");
     els.resultsView.classList.toggle("view-active", name === "results");
     els.scoreView.classList.toggle("view-active", name === "scores");
+    els.trophyView.classList.toggle("view-active", name === "trophies");
   }
 
   function showHighScoreBoard() {
@@ -315,10 +318,9 @@
     showView("scores");
   }
 
-  function toggleTrophyRoom() {
-    els.trophyRoom.hidden = !els.trophyRoom.hidden;
-    els.trophyButton.classList.toggle("active", !els.trophyRoom.hidden);
+  function showTrophyRoom() {
     renderTrophyRoom();
+    showView("trophies");
   }
 
   function renderHighScores() {
@@ -375,7 +377,15 @@
     var trophies = getTrophies();
     els.emptyTrophies.hidden = trophies.length > 0;
     els.trophyList.innerHTML = trophies.map(function (trophy) {
-      return '<span class="trophy-chip">' + escapeHtml(trophy.label) + "</span>";
+      return (
+        '<article class="trophy-record">' +
+        '<span class="trophy-record-icon" aria-hidden="true">' +
+        '<span class="mini-confetti"></span><span class="mini-trophy-cup"></span>' +
+        "</span>" +
+        "<div><strong>" + escapeHtml(trophy.label) + "</strong>" +
+        "<small>Unlocked for three perfect timed quizzes in a row.</small></div>" +
+        "</article>"
+      );
     }).join("");
   }
 
